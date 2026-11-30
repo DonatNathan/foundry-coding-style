@@ -2,7 +2,7 @@
 
 > A place for everything, and everything in its place.
 
-_Last checked against Foundry and its documentation on 2026-11-28._
+_Last checked against Foundry and its documentation on 2026-11-30._
 
 This document gathers the rules, guidelines and conventions that Foundry builders and Forward Deployed Engineers follow when organizing **projects, folders and resources** in Foundry (the Compass file system). It merges two sources:
 
@@ -51,7 +51,7 @@ P-<Category><Number>        e.g. P-S2, P-N1, P-A1
 ## S — Structure and Stages
 
 > [!NOTE]
-> **Vocabulary.** Foundry resources live at `space/project/folder/resource`. A **space** holds projects. A **project** is the security boundary and the unit of work. A **resource** is anything inside a project: dataset, repository, Workshop module, Notepad, Data Lineage graph, and so on.
+> **Vocabulary.** Foundry resources live at `space/project/folder/resource`. A **space** holds projects. A **project** is the security boundary and the unit of work. A **resource** is anything inside a project: dataset, repository, Workshop module, Notepad, lineage graph, and so on.
 
 ### P-S1 — One Purpose per Project
 
@@ -126,7 +126,7 @@ Every project uses the folder layout of its stage. Do not invent other top-level
 /clean               1:1 with /raw, with cleaning steps applied
 /analysis            resources that test or document the cleanup and show the shape of the data
 /scratchpad          temporary resources (see P-F2)
-/documentation       Data Lineage graphs and documentation beyond the README
+/documentation       lineage graphs and documentation beyond the README
 ```
 
 **Transform project**
@@ -184,7 +184,7 @@ Why: a scratchpad that is never cleaned becomes a second, undocumented project.
 
 🔵 **Info** · [Official](https://www.palantir.com/docs/foundry/building-pipelines/recommended-project-structure)
 
-In a Workflow project, "a primary application should be stored at the project root for prominent access." The root contains only the primary application, the project's Data Lineage graphs ([P-D3](#p-d3--data-lineage-graph-at-the-root)) and the standard folders.
+In a Workflow project, "a primary application should be stored at the project root for prominent access." The root contains only the primary application, the project's lineage graphs ([P-D3](#p-d3--lineage-graph-at-the-root)) and the standard folders.
 
 ### P-F4 — No Work in Your Files
 
@@ -211,9 +211,9 @@ Below the standard folders, do not nest more than **3 levels** of sub-folders. D
 
 > [!NOTE]
 > **Why two casing styles?**
-> Datasets, columns and repositories are referenced **from code** (transform paths, SQL, Python), so they use `snake_case`. Projects and user-facing resources (applications, Notepads, Data Lineage graphs) are read by people, so they follow the Workshop names rule ([W-N1](workshop.md#w-n1--language-and-casing)): English, Title Case, spaces.
+> Datasets and columns are referenced **from code** (transform paths, SQL, Python), so they use `snake_case`. Projects, Code Repositories and user-facing resources (applications, Notepads, lineage graphs) are read by people, so they follow the Workshop names rule ([W-N1](workshop.md#w-n1--language-and-casing)): English, Title Case, spaces.
 >
-> The documentation gives no naming rules for projects or datasets. Every naming rule below is a house rule.
+> The documentation says to "follow convention" and to "choose descriptive names", and gives `snake_case` as the convention for datasets and columns ([Development best practices](https://www.palantir.com/docs/foundry/building-pipelines/development-best-practices)). It leaves most other choices to each organization: the rules below make them.
 
 ### P-N1 — Project Names
 
@@ -241,24 +241,26 @@ Why: like widget names in Workshop ([W-N7](workshop.md#w-n7--widget-and-section-
 
 ### P-N2 — Dataset and Repository Names
 
-🟡 **Minor** · House
+🟡 **Minor** · House, supported by [Official](https://www.palantir.com/docs/foundry/building-pipelines/development-best-practices)
 
-Datasets and Code Repositories are named in **English**, in lowercase **`snake_case`**, after what they contain, in the **plural**.
+**Datasets** are named in **English**, in lowercase **`snake_case`**, after what they contain, in the **plural**. **Code Repositories** are named in **English**, in **Title Case** with spaces ([W-N1](workshop.md#w-n1--language-and-casing)).
 
 - A dataset in `/raw` keeps the **source table name**, converted to `snake_case`.
 - A dataset in `/clean` has the **same name** as its `/raw` dataset. The folder shows the stage, not the name.
-- A Code Repository is named after its project, in `snake_case`.
+- A Code Repository has the **same name** as its project.
 - The folder already gives the stage, so do not repeat it (`clean_orders`, `orders_raw`).
 
 ```
 ✅ /raw/order_lines
 ✅ /clean/order_lines
 ✅ /data/output/late_shipments
-✅ supply_chain_transform            (repository)
+✅ Supply Chain Transform            (repository)
 
 ❌ /clean/clean_order_lines          (stage repeated)
 ❌ /data/output/Dataset (1)          (default name)
-❌ /data/output/LateShipments        (not snake_case)
+❌ /data/output/LateShipments        (dataset not in snake_case)
+❌ supply_chain_transform            (repository not in Title Case)
+❌ SupplyChainTransform              (repository without spaces)
 ❌ /data/output/test_final_v3        (not descriptive)
 ```
 
@@ -381,11 +383,20 @@ Apply a marking to sensitive data **in its Datasource project**, as early as pos
 
 The top-level documentation answers at least: what the project produces, who owns it, which projects it references, and which outputs downstream projects may use ([P-R2](#p-r2--reference-only-outputs)).
 
-### P-D3 — Data Lineage Graph at the Root
+### P-D3 — Lineage Graph at the Root
 
-🔵 **Info** · [Official](https://www.palantir.com/docs/foundry/building-pipelines/recommended-project-structure)
+🔵 **Info** · House, supported by [Official](https://www.palantir.com/docs/foundry/workflow-lineage/overview)
 
-"Save one or more Data Lineage graph resources at the root of each project to capture the most important datasets and pipeline relationships." Name them after what they show, in Title Case (`Order Lines Pipeline`).
+Save a lineage graph at the root of each project. Use the tool that can show what the project produces:
+
+| Project | Graph | Shows |
+|---|---|---|
+| Ontology, Workflow | **Workflow Lineage** | Object types, actions, functions, models, applications |
+| Datasource, Transform | **Data Lineage** | Datasets and transforms |
+
+Why: the [project structure documentation](https://www.palantir.com/docs/foundry/building-pipelines/recommended-project-structure) asks for Data Lineage graphs in every project. We replace them with Workflow Lineage where the project is built on the Ontology. Workflow Lineage is for the "management of workflows built on top of the Ontology", and its documentation does not list datasets or transforms among the resources it shows.
+
+Name graphs after what they show, in Title Case (`Order Review Process`, `Order Lines Pipeline`).
 
 ### P-D4 — Document the Code
 
@@ -442,7 +453,7 @@ Why: dead resources make a project harder to read and keep being built, which co
 | P-A5 | Create Projects from Templates | 🔵 Info | Official |
 | P-D1 | Project Description | 🟡 Minor | Official |
 | P-D2 | Project Documentation | 🟡 Minor | Official |
-| P-D3 | Data Lineage Graph at the Root | 🔵 Info | Official |
+| P-D3 | Lineage Graph at the Root | 🔵 Info | House |
 | P-D4 | Document the Code | 🟡 Minor | Official |
 | P-D5 | Tags for Discovery | 🔵 Info | Official |
 | P-D6 | Remove Dead Resources | 🟡 Minor | House |
@@ -450,6 +461,8 @@ Why: dead resources make a project harder to read and keep being built, which co
 ## Sources
 
 - [Building pipelines: Recommended project and team structure](https://www.palantir.com/docs/foundry/building-pipelines/recommended-project-structure)
+- [Building pipelines: Development best practices](https://www.palantir.com/docs/foundry/building-pipelines/development-best-practices)
+- [Workflow Lineage: Overview](https://www.palantir.com/docs/foundry/workflow-lineage/overview)
 - [Security: Projects and roles](https://www.palantir.com/docs/foundry/security/projects-and-roles)
 - [Security: Organizations and spaces](https://www.palantir.com/docs/foundry/security/orgs-and-spaces)
 - [Platform security: Manage project templates](https://www.palantir.com/docs/foundry/platform-security-management/manage-project-templates)
