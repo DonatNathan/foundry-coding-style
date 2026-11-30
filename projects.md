@@ -51,7 +51,7 @@ P-<Category><Number>        e.g. P-S2, P-N1, P-A1
 ## S — Structure and Stages
 
 > [!NOTE]
-> **Vocabulary.** Foundry resources live at `space/project/folder/resource`. A **space** holds projects. A **project** is the security boundary and the unit of work. A **resource** is anything inside a project: dataset, repository, Workshop module, Notepad, lineage graph, and so on.
+> **Vocabulary.** Foundry resources live at `space/project/folder/resource`. A **space** holds projects. A **Portfolio** groups projects of one space. A **project** is the security boundary and the unit of work. A **resource** is anything inside a project: dataset, repository, Workshop module, Notepad, lineage graph, and so on.
 
 ### P-S1 — One Purpose per Project
 
@@ -107,6 +107,28 @@ When a project needs several repositories, it probably does more than one thing 
 "Most organizations will only need a single space, inside which all projects will be created." Separate projects with roles and markings, not with spaces.
 
 Create a dedicated space only for collaboration with **another organization**.
+
+### P-S6 — Portfolios by Domain
+
+🟡 **Minor** · House, supported by [Official](https://www.palantir.com/docs/foundry/security/portfolios)
+
+Every shared project belongs to a **Portfolio**, and Portfolios group projects by **business domain**, not by stage or by team.
+
+A project can only belong to one Portfolio, and a Datasource project often serves several domains. As the only exception, Datasource projects shared by several domains go in a `Data Sources` Portfolio.
+
+```
+✅ Supply Chain/
+     Supply Chain Transform
+     Supply Chain Ontology
+     Order Review Workflow
+   Data Sources/
+     SAP Datasource              (used by several domains)
+
+❌ Ontology Projects/            (grouped by stage)
+❌ Data Engineering Team/        (grouped by team)
+```
+
+Why: the project name already gives the stage ([P-N1](#p-n1--project-names)), and domains change less often than teams.
 
 ---
 
@@ -288,6 +310,25 @@ Names do not contain versions, dates, owners or status (`v2`, `final`, `old`, `n
 
 When a resource replaces another one, delete or trash the old one ([P-D6](#p-d6--remove-dead-resources)) instead of keeping both.
 
+### P-N5 — Portfolio Names
+
+🟡 **Minor** · House
+
+A Portfolio is named after its **domain**, in Title Case ([W-N1](workshop.md#w-n1--language-and-casing)), without the word "Portfolio".
+
+Foundry can change the display name of a project when it is added to a Portfolio. **Do not use this option**: a project keeps its name ([P-N1](#p-n1--project-names)).
+
+```
+✅ Supply Chain
+✅ Data Sources
+
+❌ Supply Chain Portfolio      (redundant word)
+❌ supply_chain                (not Title Case)
+❌ Misc                        (not a domain)
+```
+
+Why: a project with two names is harder to find and to cite.
+
 ---
 
 ## R — References
@@ -362,6 +403,15 @@ Apply a marking to sensitive data **in its Datasource project**, as early as pos
 
 "Project templates standardize the creation and configuration of Projects within a space." Use one template per stage, with viewer, editor and owner groups, where "the owner group having manage permissions on the viewer and editor groups."
 
+### P-A6 — Portfolios Are Not Access Control
+
+🔴 **Major** · [Official](https://www.palantir.com/docs/foundry/security/portfolios)
+
+Never rely on a Portfolio to grant or restrict access. "Any user with access to a Space can view its Portfolios, but users still separately need permissions to view the Projects inside a Portfolio."
+
+- Grant roles on the projects ([P-A1](#p-a1--roles-at-project-level-to-groups)).
+- Do not put sensitive information in a Portfolio's name, description or documentation, since it is visible beyond the members of its projects.
+
 ---
 
 ## D — Documentation and Metadata
@@ -423,6 +473,20 @@ Before deleting a dataset, check its downstream dependencies in Data Lineage.
 
 Why: dead resources make a project harder to read and keep being built, which costs compute.
 
+### P-D7 — Document and Curate Portfolios
+
+🔵 **Info** · House, supported by [Official](https://www.palantir.com/docs/foundry/security/portfolios)
+
+Each Portfolio has:
+
+- a **description** that states its domain in one sentence,
+- **Markdown documentation** that lists its projects, what each one is for and who to contact,
+- at least one named **Curator**, who keeps its projects and documentation up to date.
+
+In each project, pin the main outputs and applications: "Resources that have been pinned in a project appear in the catalog for a portfolio."
+
+Why: a Portfolio is the entry point to a domain. Without an owner, it goes out of date.
+
 ---
 
 ## Rule Index
@@ -434,6 +498,7 @@ Why: dead resources make a project harder to read and keep being built, which co
 | P-S3 | One Datasource Project per Source System | 🟡 Minor | Official |
 | P-S4 | One Repository per Project | 🟡 Minor | Official |
 | P-S5 | One Space | 🔵 Info | Official |
+| P-S6 | Portfolios by Domain | 🟡 Minor | House |
 | P-F1 | Standard Folder Layout | 🟡 Minor | Official |
 | P-F2 | Scratchpad Is Temporary | 🟡 Minor | House |
 | P-F3 | Primary Application at the Root | 🔵 Info | Official |
@@ -443,6 +508,7 @@ Why: dead resources make a project harder to read and keep being built, which co
 | P-N2 | Dataset and Repository Names | 🟡 Minor | House |
 | P-N3 | Column Names | 🟡 Minor | Official |
 | P-N4 | No Versions or Status in Names | 🟡 Minor | House |
+| P-N5 | Portfolio Names | 🟡 Minor | House |
 | P-R1 | Use References, Not Copies | 🔴 Major | Official |
 | P-R2 | Reference Only Outputs | 🔴 Major | Official |
 | P-R3 | Workflows Use the Ontology | 🟡 Minor | Official |
@@ -451,12 +517,14 @@ Why: dead resources make a project harder to read and keep being built, which co
 | P-A3 | Markings for Sensitive Data | 🔴 Major | Official |
 | P-A4 | Only Developers Build Their Stage | 🟡 Minor | Official |
 | P-A5 | Create Projects from Templates | 🔵 Info | Official |
+| P-A6 | Portfolios Are Not Access Control | 🔴 Major | Official |
 | P-D1 | Project Description | 🟡 Minor | Official |
 | P-D2 | Project Documentation | 🟡 Minor | Official |
 | P-D3 | Lineage Graph at the Root | 🔵 Info | House |
 | P-D4 | Document the Code | 🟡 Minor | Official |
 | P-D5 | Tags for Discovery | 🔵 Info | Official |
 | P-D6 | Remove Dead Resources | 🟡 Minor | House |
+| P-D7 | Document and Curate Portfolios | 🔵 Info | House |
 
 ## Sources
 
@@ -464,6 +532,7 @@ Why: dead resources make a project harder to read and keep being built, which co
 - [Building pipelines: Development best practices](https://www.palantir.com/docs/foundry/building-pipelines/development-best-practices)
 - [Workflow Lineage: Overview](https://www.palantir.com/docs/foundry/workflow-lineage/overview)
 - [Security: Projects and roles](https://www.palantir.com/docs/foundry/security/projects-and-roles)
+- [Security: Portfolios](https://www.palantir.com/docs/foundry/security/portfolios)
 - [Security: Organizations and spaces](https://www.palantir.com/docs/foundry/security/orgs-and-spaces)
 - [Platform security: Manage project templates](https://www.palantir.com/docs/foundry/platform-security-management/manage-project-templates)
 - [Getting started: Projects and resources](https://www.palantir.com/docs/foundry/getting-started/projects-and-resources)
