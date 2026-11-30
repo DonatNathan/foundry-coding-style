@@ -11,6 +11,7 @@ The guides are written for Foundry builders and Forward Deployed Engineers. Thei
 | Application | Rule prefix | Guide |
 |---|---|---|
 | Workshop | `W-` | [workshop.md](workshop.md) |
+| Projects, folders and resources | `P-` | [projects.md](projects.md) |
 
 ## How to Read the Guides
 
