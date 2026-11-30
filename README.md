@@ -12,6 +12,10 @@ The guides are written for Foundry builders and Forward Deployed Engineers. Thei
 |---|---|---|
 | Workshop | `W-` | [workshop.md](workshop.md) |
 | Projects, folders and resources | `P-` | [projects.md](projects.md) |
+| Global Branching, Pull Requests and Code Review | `G-` | [branching.md](branching.md) (draft) |
+| Pipeline Builder | `PB-` | [pipeline-builder.md](pipeline-builder.md) (draft) |
+| Ontology Manager | `O-` | [ontology.md](ontology.md) (draft) |
+| Security and Permissions | `S-` | [security.md](security.md) (draft) |
 
 ## How to Read the Guides
 
