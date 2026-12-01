@@ -1,0 +1,49 @@
+# Checks that the guides follow the format Foundry Atlas displays at
+# https://foundry-atlas.com/coding-style: rule codes, severities, sources,
+# links between rules, and a Rule Index in sync with the rules.
+#
+# The parser lives in the Foundry Atlas repository, so that a guide passing this
+# check is a guide the site can import. To run it locally, from foundry-atlas/frontend:
+#
+#   npm run check:style -- --dir <path to this repository>
+name: Check format
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the guides
+        uses: actions/checkout@v4
+        with:
+          path: guides
+          persist-credentials: false
+
+      - name: Get the parser
+        uses: actions/checkout@v4
+        with:
+          repository: DonatNathan/foundry-atlas
+          ref: main
+          path: atlas
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: atlas/frontend/package-lock.json
+
+      - name: Install the parser
+        working-directory: atlas/frontend
+        run: npm ci --ignore-scripts
+
+      - name: Check the guides
+        working-directory: atlas/frontend
+        run: npm run check:style -- --dir "$GITHUB_WORKSPACE/guides"
